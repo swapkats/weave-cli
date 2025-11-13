@@ -79,7 +79,7 @@ const cliConfig = {
     js: `import { createRequire } from 'module'; const require = createRequire(import.meta.url); globalThis.__filename = require('url').fileURLToPath(import.meta.url); globalThis.__dirname = require('path').dirname(globalThis.__filename);`,
   },
   entryPoints: ['packages/cli/index.ts'],
-  outfile: 'bundle/gemini.js',
+  outfile: 'bundle/weave.js',
   define: {
     'process.env.CLI_VERSION': JSON.stringify(pkg.version),
   },
@@ -95,8 +95,8 @@ const a2aServerConfig = {
   banner: {
     js: `const require = (await import('module')).createRequire(import.meta.url); globalThis.__filename = require('url').fileURLToPath(import.meta.url); globalThis.__dirname = require('path').dirname(globalThis.__filename);`,
   },
-  entryPoints: ['packages/a2a-server/src/http/server.ts'],
-  outfile: 'packages/a2a-server/dist/a2a-server.mjs',
+  entryPoints: ['packages/agent-server/src/http/server.ts'],
+  outfile: 'packages/agent-server/dist/agent-server.mjs',
   define: {
     'process.env.CLI_VERSION': JSON.stringify(pkg.version),
   },
@@ -113,11 +113,11 @@ Promise.allSettled([
 ]).then((results) => {
   const [cliResult, a2aResult] = results;
   if (cliResult.status === 'rejected') {
-    console.error('gemini.js build failed:', cliResult.reason);
+    console.error('weave.js build failed:', cliResult.reason);
     process.exit(1);
   }
   // error in a2a-server bundling will not stop gemini.js bundling process
   if (a2aResult.status === 'rejected') {
-    console.warn('a2a-server build failed:', a2aResult.reason);
+    console.warn('agent-server build failed:', a2aResult.reason);
   }
 });

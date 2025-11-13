@@ -10,14 +10,14 @@ import type {
   ResumedSessionData,
   CompletedToolCall,
   UserFeedbackPayload,
-} from '@google/gemini-cli-core';
+} from '@weave/core';
 import { isSlashCommand } from './ui/utils/commandUtils.js';
 import type { LoadedSettings } from './config/settings.js';
 import {
   executeToolCall,
   shutdownTelemetry,
   isTelemetrySdkInitialized,
-  GeminiEventType,
+  WeaveEventType,
   FatalInputError,
   promptIdContext,
   OutputFormat,
@@ -28,7 +28,7 @@ import {
   debugLogger,
   coreEvents,
   CoreEvent,
-} from '@google/gemini-cli-core';
+} from '@weave/core';
 
 import type { Content, Part } from '@google/genai';
 import readline from 'node:readline';
@@ -187,11 +187,11 @@ export async function runNonInteractive({
         }
       });
 
-      const geminiClient = config.getGeminiClient();
+      const weaveClient = config.getWeaveClient();
 
       // Initialize chat.  Resume if resume data is passed.
       if (resumedSessionData) {
-        await geminiClient.resumeChat(
+        await weaveClient.resumeChat(
           convertSessionToHistoryFormats(
             resumedSessionData.conversation.messages,
           ).clientHistory,
@@ -260,7 +260,7 @@ export async function runNonInteractive({
 
       let turnCount = 0;
       const deprecateText =
-        'The --prompt (-p) flag has been deprecated and will be removed in a future version. Please use a positional argument for your prompt. See gemini --help for more information.\n';
+        'The --prompt (-p) flag has been deprecated and will be removed in a future version. Please use a positional argument for your prompt. See weave --help for more information.\n';
       if (hasDeprecatedPromptArg) {
         if (streamFormatter) {
           streamFormatter.emitEvent({
@@ -284,7 +284,7 @@ export async function runNonInteractive({
         }
         const toolCallRequests: ToolCallRequestInfo[] = [];
 
-        const responseStream = geminiClient.sendMessageStream(
+        const responseStream = weaveClient.sendMessageStream(
           currentMessages[0]?.parts || [],
           abortController.signal,
           prompt_id,
@@ -296,7 +296,7 @@ export async function runNonInteractive({
             handleCancellationError(config);
           }
 
-          if (event.type === GeminiEventType.Content) {
+          if (event.type === WeaveEventType.Content) {
             if (streamFormatter) {
               streamFormatter.emitEvent({
                 type: JsonStreamEventType.MESSAGE,
@@ -312,7 +312,7 @@ export async function runNonInteractive({
                 textOutput.write(event.value);
               }
             }
-          } else if (event.type === GeminiEventType.ToolCallRequest) {
+          } else if (event.type === WeaveEventType.ToolCallRequest) {
             if (streamFormatter) {
               streamFormatter.emitEvent({
                 type: JsonStreamEventType.TOOL_USE,
@@ -323,7 +323,7 @@ export async function runNonInteractive({
               });
             }
             toolCallRequests.push(event.value);
-          } else if (event.type === GeminiEventType.LoopDetected) {
+          } else if (event.type === WeaveEventType.LoopDetected) {
             if (streamFormatter) {
               streamFormatter.emitEvent({
                 type: JsonStreamEventType.ERROR,
@@ -332,7 +332,7 @@ export async function runNonInteractive({
                 message: 'Loop detected, stopping execution',
               });
             }
-          } else if (event.type === GeminiEventType.MaxSessionTurns) {
+          } else if (event.type === WeaveEventType.MaxSessionTurns) {
             if (streamFormatter) {
               streamFormatter.emitEvent({
                 type: JsonStreamEventType.ERROR,
@@ -341,7 +341,7 @@ export async function runNonInteractive({
                 message: 'Maximum session turns exceeded',
               });
             }
-          } else if (event.type === GeminiEventType.Error) {
+          } else if (event.type === WeaveEventType.Error) {
             throw event.value.error;
           }
         }
@@ -400,8 +400,8 @@ export async function runNonInteractive({
           // Record tool calls with full metadata before sending responses to Gemini
           try {
             const currentModel =
-              geminiClient.getCurrentSequenceModel() ?? config.getModel();
-            geminiClient
+              weaveClient.getCurrentSequenceModel() ?? config.getModel();
+            weaveClient
               .getChat()
               .recordCompletedToolCalls(currentModel, completedToolCalls);
           } catch (error) {

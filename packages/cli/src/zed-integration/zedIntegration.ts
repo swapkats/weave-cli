@@ -8,11 +8,11 @@ import type { WritableStream, ReadableStream } from 'node:stream/web';
 
 import type {
   Config,
-  GeminiChat,
+  WeaveChat,
   ToolResult,
   ToolCallConfirmationDetails,
   FilterFilesOptions,
-} from '@google/gemini-cli-core';
+} from '@weave/core';
 import {
   AuthType,
   logToolCall,
@@ -27,11 +27,11 @@ import {
   DiscoveredMCPTool,
   StreamEventType,
   ToolCallEvent,
-  DEFAULT_GEMINI_MODEL,
-  DEFAULT_GEMINI_MODEL_AUTO,
-  DEFAULT_GEMINI_FLASH_MODEL,
+  DEFAULT_MODEL,
+  DEFAULT_MODEL_AUTO,
+  DEFAULT_FLASH_MODEL,
   debugLogger,
-} from '@google/gemini-cli-core';
+} from '@weave/core';
 import * as acp from './acp.js';
 import { AcpFileSystemService } from './fileSystemService.js';
 import { Readable, Writable } from 'node:stream';
@@ -53,8 +53,8 @@ import { loadCliConfig } from '../config/config.js';
  * mode, otherwise it will use the default model.
  */
 export function resolveModel(model: string, isInFallbackMode: boolean): string {
-  if (model === DEFAULT_GEMINI_MODEL_AUTO) {
-    return isInFallbackMode ? DEFAULT_GEMINI_FLASH_MODEL : DEFAULT_GEMINI_MODEL;
+  if (model === DEFAULT_MODEL_AUTO) {
+    return isInFallbackMode ? DEFAULT_FLASH_MODEL : DEFAULT_MODEL;
   }
   return model;
 }
@@ -74,13 +74,13 @@ export async function runZedIntegration(
   console.debug = console.error;
 
   new acp.AgentSideConnection(
-    (client: acp.Client) => new GeminiAgent(config, settings, argv, client),
+    (client: acp.Client) => new WeaveAgent(config, settings, argv, client),
     stdout,
     stdin,
   );
 }
 
-class GeminiAgent {
+class WeaveAgent {
   private sessions: Map<string, Session> = new Map();
   private clientCapabilities: acp.ClientCapabilities | undefined;
 
@@ -102,10 +102,10 @@ class GeminiAgent {
         description: null,
       },
       {
-        id: AuthType.USE_GEMINI,
-        name: 'Use Gemini API key',
+        id: AuthType.USE_API_KEY,
+        name: 'Use API key',
         description:
-          'Requires setting the `GEMINI_API_KEY` environment variable',
+          'Requires setting the `WEAVE_API_KEY` environment variable',
       },
       {
         id: AuthType.USE_VERTEX_AI,
@@ -173,8 +173,8 @@ class GeminiAgent {
       config.setFileSystemService(acpFileSystemService);
     }
 
-    const geminiClient = config.getGeminiClient();
-    const chat = await geminiClient.startChat();
+    const weaveClient = config.getWeaveClient();
+    const chat = await weaveClient.startChat();
     const session = new Session(sessionId, chat, config, this.client);
     this.sessions.set(sessionId, session);
 
@@ -228,7 +228,7 @@ class Session {
 
   constructor(
     private readonly id: string,
-    private readonly chat: GeminiChat,
+    private readonly chat: WeaveChat,
     private readonly config: Config,
     private readonly client: acp.Client,
   ) {}

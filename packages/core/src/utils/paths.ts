@@ -8,8 +8,8 @@ import path from 'node:path';
 import os from 'node:os';
 import * as crypto from 'node:crypto';
 
-export const GEMINI_DIR = '.gemini';
-export const GOOGLE_ACCOUNTS_FILENAME = 'google_accounts.json';
+export const WEAVE_DIR = '.weave';
+export const WEAVE_ACCOUNTS_FILENAME = 'weave_accounts.json';
 
 /**
  * Special characters that need to be escaped in file paths for shell compatibility.
