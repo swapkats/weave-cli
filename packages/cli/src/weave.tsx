@@ -32,7 +32,7 @@ import {
   runExitCleanup,
 } from './utils/cleanup.js';
 import { getCliVersion } from './utils/version.js';
-import type { Config, ResumedSessionData } from '@google/gemini-cli-core';
+import type { Config, ResumedSessionData } from '@weave/core';
 import {
   sessionId,
   logUserPrompt,
@@ -41,7 +41,7 @@ import {
   UserPromptEvent,
   debugLogger,
   recordSlowRender,
-} from '@google/gemini-cli-core';
+} from '@weave/core';
 import {
   initializeApp,
   type InitializationResult,
@@ -112,7 +112,7 @@ function getNodeMemoryArgs(isDebugMode: boolean): string[] {
     );
   }
 
-  if (process.env['GEMINI_CLI_NO_RELAUNCH']) {
+  if (process.env['WEAVE_CLI_NO_RELAUNCH']) {
     return [];
   }
 
@@ -165,7 +165,7 @@ export async function startInteractiveUI(
   // Disabling line wrapping reduces Ink rendering artifacts particularly when
   // the terminal is resized on terminals that full respect this escape code
   // such as Ghostty. Some terminals such as Iterm2 only respect line wrapping
-  // when using the alternate buffer, which Gemini CLI does not use because we
+  // when using the alternate buffer, which Weave CLI does not use because we
   // do not yet have support for scrolling in that mode.
   if (!config.getScreenReader()) {
     process.stdout.write('\x1b[?7l');
@@ -524,7 +524,7 @@ export async function main() {
     }
     if (!input) {
       debugLogger.error(
-        `No input provided via stdin. Input can be provided by piping data into gemini or using the --prompt option.`,
+        `No input provided via stdin. Input can be provided by piping data into weave or using the --prompt option.`,
       );
       process.exit(1);
     }

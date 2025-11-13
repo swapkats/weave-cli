@@ -1,5 +1,5 @@
 {
-  "name": "@google/gemini-cli-test-utils",
+  "name": "@weave/test-utils",
   "version": "0.16.0-nightly.20251113.ad1f0d99",
   "private": true,
   "main": "src/index.ts",
